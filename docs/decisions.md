@@ -2332,3 +2332,19 @@ the see-through surfaces (render priority -1), because ground marks on a ford we
 by it; the ford mask stops at the map edge; it is read from the movement grid; and the start
 picker shows the fords too.
 No burnt mark is left where it would lie on water: with the water drawn first it floated on the sea.
+
+## 2026-12-23: squads are marked in team colour and show through trees
+
+On the Zone ground and under the new conifers the militia squads (the only infantry) could not
+be found: dark figures on dark leaf litter, and hidden outright behind a crown. Each squad now
+stands on a dark pool in a broken team-colour ring, and wherever something is between a figure
+and the camera the figure is drawn flat in team colour (the figure's own material marks the
+stencil where it is in plain sight, so nothing is tinted there). Both hang off the unit, so fog
+of war hides them with it, and the fallen are not outlined.
+
+The ring is broken and fainter than the selection circle so the two do not read as the same
+thing. Only infantry is marked; vehicles are not outlined. The reference was the game's own
+selection marks and team colours, not an outside picture.
+
+The outpost pad and its sandbags write the same stencil mark as a squad in plain sight. Squads
+stand at ground level, so their legs are inside the 24 cm pad and were being painted over it.

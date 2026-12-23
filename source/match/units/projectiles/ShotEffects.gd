@@ -100,7 +100,12 @@ static func hit_flash(target):
 	)
 	if meshes == null:
 		meshes = target.find_children("*", "GeometryInstance3D", true, false).filter(
-			func(mesh): return mesh is MeshInstance3D and mesh.is_visible_in_tree()
+			func(mesh):
+				return (
+					mesh is MeshInstance3D
+					and mesh.is_visible_in_tree()
+					and not mesh.has_meta("no_hit_flash")
+				)
 		)
 		target.set_meta("_hit_flash_meshes", meshes)
 	var overlay = _get_resources()["hit_overlay"]
