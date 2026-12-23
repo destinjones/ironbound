@@ -106,5 +106,4 @@ func _add_disc(colour, radius):
 	disc.material_override = material
 	disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	disc.position.y = HEIGHT_M
-	disc.set_meta("no_hit_flash", true)  # the flash would light up the whole square
 	add_child(disc)
