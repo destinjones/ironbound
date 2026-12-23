@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 
 # A small mesh builder for the ruins and wrecks: chamfered boxes, extruded outlines, lofted
