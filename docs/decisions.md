@@ -2318,3 +2318,11 @@ out on the new ground than on the old; not changed.
 Frame rate on that card, one full four-player match on Desert Expanse each, with forest,
 ground and ruins together and before this change: 113 fps average before them and 80 after,
 slowest 1 % of frames about 65 and 50.
+
+## 2026-12-23: fords are drawn pale, from the map layout
+
+The darker water made the Twin Isles fords look like open sea, so the one way across read as
+blocked. Depth alone cannot tell a ford from deep water once the water is nearly opaque, so the
+map generator now hands the water shader a mask of the layout's shallows: pale gravel there,
+with less water over it. The pale water line is a little softer, and no longer caps a stump
+that sits just under the surface.
