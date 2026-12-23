@@ -12,7 +12,12 @@ uniform vec3 scum_color : source_color = vec3(0.45, 0.54, 0.11);
 // what the open water mirrors
 uniform vec3 sky_color : source_color = vec3(0.36, 0.47, 0.57);
 // the water line
-uniform vec3 edge_color : source_color = vec3(0.62, 0.7, 0.72);
+uniform vec3 edge_color : source_color = vec3(0.55, 0.65, 0.68);
+// a ford: pale gravel under a hand of water, where land units wade across
+uniform vec3 ford_color : source_color = vec3(0.62, 0.55, 0.37);
+// white over the fords, one texel a metre (DesertMapGenerator._ford_mask); black on maps without
+uniform sampler2D ford_mask : hint_default_black, filter_linear, repeat_disable;
+uniform vec2 map_size = vec2(1.0);
 uniform float depth_for_deep = 0.95;
 // share of the water the duckweed likes, more of it along the banks
 uniform float scum_amount = 1.0;
@@ -46,6 +51,13 @@ float rings(vec2 p)
   float radius = age * 0.28;
   float ring = 1.0 - smoothstep(0.0, 0.018, abs(distance_to_centre - radius));
   return ring * (1.0 - smoothstep(0.1, 0.45, age)) * step(0.45, hash22(cell + 7.0).x);
+}
+
+// metres of water over whatever the camera sees at this screen point
+float depth_below(vec2 uv, float surface, mat4 inv_projection, mat4 inv_view)
+{
+  float depth = textureLod(depth_texture, uv, 0.0).r;
+  return max(surface - depth_to_world(uv, depth, inv_projection, inv_view).y, 0.0);
 }
 
 void vertex()
@@ -97,17 +109,40 @@ void fragment()
       1.0 - smoothstep(0.05, 0.14, pixel));
   vec3 weed = scum_color * (0.55 + 0.75 * mix(0.5, dots, step(0.05, dots)) + 0.3 * (fine.b - 0.5));
   color = mix(color, weed, scum);
+  // the fords stand out from the water that blocks the way, pebbles showing through
+  float ford = texture(ford_mask, p / map_size).r;
+  vec3 gravel = ford_color * (0.8 + 0.45 * mix(0.5, dots, step(0.05, dots)) + 0.25 * (fine.b - 0.5));
+  color = mix(color, mix(gravel, sky_color, sheen * 0.35), ford * 0.85);
+  scum *= 1.0 - ford;
   // the water line: an unbroken pale band, held at two pixels or more when zoomed far out
   float edge_end = max(0.13, 0.04 + fwidth(water_depth) * 2.5);
   float edge = smoothstep(0.015, 0.04, d) * (1.0 - smoothstep(edge_end - 0.03, edge_end, d));
   // the bed rises gently to a shore: a jump in depth is a reed or a stump, which gets no line
   edge *= 1.0 - smoothstep(0.07, 0.16, fwidth(water_depth));
-  color = mix(color, edge_color, edge * 0.75);
+  // nor does a stump just under the surface: a shore has land half a metre away in more than
+  // one direction, a lone trunk in one at most
+  if (edge > 0.0) {
+    vec2 reach = 0.25 * PROJECTION_MATRIX[1][1] * vec2(VIEWPORT_SIZE.y / VIEWPORT_SIZE.x, 1.0);
+    if (PROJECTION_MATRIX[3][3] == 0.0) {
+      reach /= -VERTEX.z;
+    }
+    float shallowest = 9.0;
+    float second = 9.0;
+    for (int i = 0; i < 8; i++) {
+      float angle = float(i) * TAU / 8.0;
+      float near = depth_below(SCREEN_UV + vec2(cos(angle), sin(angle)) * reach,
+          world_position.y, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX);
+      second = min(second, max(near, shallowest));
+      shallowest = min(shallowest, near);
+    }
+    edge *= 1.0 - smoothstep(0.02, 0.1, second);
+  }
+  color = mix(color, edge_color, edge * 0.65);
 
   ALBEDO = color;
   float shore = smoothstep(0.0, 0.05, d);
   float body = mix(0.9, 0.98, smoothstep(0.08, depth_for_deep * 0.8, d));
-  ALPHA = shore * max(body, max(scum * 0.96, edge));
+  ALPHA = shore * max(mix(body, 0.62, ford), max(scum * 0.96, edge));
   ROUGHNESS = mix(0.05, 0.85, scum);
   // none where any weed lies: half covered, the low night light rimmed every raft in white
   SPECULAR = 0.5 * (1.0 - smoothstep(0.0, 0.05, scum));
