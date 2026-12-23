@@ -12,6 +12,8 @@ var Unit = null
 var Structure = null
 var FairStart = null
 
+const Flora = preload("res://source/match/environment/flora/Flora.gd")
+
 const UNIT_FIELDS = ["id", "category", "name", "cost"]
 const KNOWN_UNIT_FIELDS = [
 	"id", "category", "scene", "base", "base_scene", "blueprint", "name", "description",
@@ -862,8 +864,9 @@ func _check_wind(wind):
 		for model in sway:
 			if not (sway[model] is float or sway[model] is int) or sway[model] < 0.0 or sway[model] > 2.0:
 				_error(where, "'sway.{0}' = {1} must be a bend in metres, 0..2".format([model, sway[model]]))
-			if not ResourceLoader.exists("res://assets/models/ironbound/env/{0}.glb".format([model])):
-				_warn(where, "'sway.{0}' names no prop in assets/models/ironbound/env".format([model]))
+			var glb = "res://assets/models/ironbound/env/{0}.glb".format([model])
+			if not Flora.has_model(model) and not ResourceLoader.exists(glb):
+				_warn(where, "'sway.{0}' names no plant and no model in env/".format([model]))
 	for section in WIND_RANGES:
 		var values = wind.get(section)
 		if not values is Dictionary:
