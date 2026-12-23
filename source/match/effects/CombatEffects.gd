@@ -145,6 +145,8 @@ func explode(at, size, extras = []):
 
 func add_scorch(at, size):
 	"""a dark burnt patch on the ground; the oldest one goes when there are too many"""
+	if _over_water(at, size * 0.7):
+		return  # water is drawn before ground marks, so a mark there would float on top of it
 	if _scorches.size() >= MAX_SCORCHES:
 		var oldest = _scorches.pop_front()
 		if is_instance_valid(oldest[0]):
@@ -166,6 +168,16 @@ func add_scorch(at, size):
 	)
 	scorch.visible = _is_revealed(at, _last_revealers)
 	_scorches.append([scorch, 0.0])
+
+
+func _over_water(at, reach):
+	"""whether the middle or the dark part of a mark reaching this far would lie on water"""
+	if _match == null or _match.map == null:
+		return false
+	for step in [Vector3.ZERO, Vector3.RIGHT, Vector3.LEFT, Vector3.BACK, Vector3.FORWARD]:
+		if _match.map.water_depth_at(at + step * reach) != 0:
+			return true
+	return false
 
 
 func shake(strength, at):
