@@ -426,7 +426,9 @@ void fragment()
   rough = mix(rough, 0.4, wetness * (1.0 - stone * 0.5));
   rough = mix(rough, 0.12, pocket);
   ROUGHNESS = mix(mix(rough, 0.05, puddle), 0.9, blades);
-  SPECULAR = mix(0.25, 0.5, puddle * (1.0 - blades));
+  // none on water, its sodden ring and the specks: the sky in them is painted above, and the
+  // low night light drew glints along every bank that read as unit markers
+  SPECULAR = mix(0.25, 0.0, max(clamp(puddle + rim, 0.0, 1.0), pocket));
 
   // slow rolls and wind ripples: shading only, the surface stays level
   vec2 slope_xz = vec2(0.0);
