@@ -5,6 +5,8 @@ extends Node3D
 # capturer's colour. All the rules live in Outposts.gd; this node only holds the state and
 # shows it. While a visible player owns it, it reveals the fog around it like a unit does.
 
+const SquadMarker = preload("res://source/match/units/traits/SquadMarker.gd")
+
 const NEUTRAL_COLOR = Color(0.58, 0.58, 0.6)  # grey: reads against sand and grass
 const POLE_HEIGHT = 4.2
 const FLAG_SIZE = Vector3(1.6, 0.9, 0.06)
@@ -62,6 +64,15 @@ func _valid(player):
 	return player != null and is_instance_valid(player)
 
 
+func _keep_squad_outline_off(material):
+	"""marks the material like a squad in plain sight, so that the outline, which shows
+	figures hidden behind things, is not painted over low concrete and sandbags"""
+	material.stencil_mode = BaseMaterial3D.STENCIL_MODE_CUSTOM
+	material.stencil_flags = BaseMaterial3D.STENCIL_FLAG_WRITE
+	material.stencil_compare = BaseMaterial3D.STENCIL_COMPARE_ALWAYS
+	material.stencil_reference = SquadMarker.STENCIL_SQUAD
+
+
 func _build():
 	var concrete = StandardMaterial3D.new()
 	concrete.albedo_color = Color(0.56, 0.53, 0.48)
@@ -73,6 +84,9 @@ func _build():
 	var sandbag = StandardMaterial3D.new()
 	sandbag.albedo_color = Color(0.45, 0.4, 0.3)
 	sandbag.roughness = 1.0
+	# squads stand at ground level, so their feet and legs are inside the pad and the bags
+	_keep_squad_outline_off(concrete)
+	_keep_squad_outline_off(sandbag)
 
 	var pad = MeshInstance3D.new()
 	pad.name = "Pad"
