@@ -2344,3 +2344,6 @@ of war hides them with it, and the fallen are not outlined.
 The ring is broken and fainter than the selection circle so the two do not read as the same
 thing. Only infantry is marked; vehicles are not outlined. The reference was the game's own
 selection marks and team colours, not an outside picture.
+
+The outpost pad and its sandbags write the same stencil mark as a squad in plain sight. Squads
+stand at ground level, so their legs are inside the 24 cm pad and were being painted over it.
