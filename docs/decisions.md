@@ -2197,3 +2197,30 @@ world, which is what emissions and anomalies will want. The fog pass on the grap
 setting, once its cost on a real GPU is known. tests/screenshots/WeatherShots.gd takes
 `--weathers=fog` as it stands (run here with `--lightning`); its usage comment does not
 list it (tests/ is ask-first). Sheets in the project folder under game/zone/weather/.
+
+## 2026-12-23: the Zone's plants are built in code
+The owner asked for the lazy graphics to be overhauled and said they need not come from
+Blender or any tool. For world scenery this overrides the image-to-3D pipeline of
+art-direction.md, which still stands for units. The palms, acacias, cacti, lollipop bushes
+and toy pines are replaced by spruces, pines, dead trees, birches, shrubs, ferns, dead grass,
+reeds, logs and stumps made in GDScript (source/match/environment/flora/), with colour per
+vertex and a tint per instance in one shader (flora.gdshader) that also bends in the wind.
+Tumbleweeds and dust devils are off (max 0 in data/wind.json). The old glb files stay in
+assets/models/ironbound/env/ until someone decides to delete them.
+
+Three traps worth remembering. The map generator is @tool, so what it calls runs inside the
+editor, where a script that is not @tool never gets its static variables: Flora.gd is @tool,
+or a desert map opens in the editor with no plants. With MSAA a vertex colour can be carried just below zero at a
+triangle's edge, and pow() of it is NaN, which the glow pass turns into a white blot. The
+Compatibility renderer wants ALBEDO in sRGB (OUTPUT_IS_SRGB), so converting to linear there
+turns every dark plant black.
+
+Cost on Desert Expanse: the scatter goes from 716k to 1.22M triangles and takes roughly
+0.1 to 0.2 s longer to generate (up to 0.3 s on the larger maps, on a loaded machine). On
+maps over 130 m the ground cover, the outer woods and above all the pebbles (a whole boulder
+mesh each) are thinned, which keeps the scatter near the 1.5M budget: Four Oases is 1.56M
+(2.1M before the thinning). The new trees are up to about 6 m where the old props stopped at
+3.5 m, so a wood hides somewhat more of a unit standing just north of it; nothing draws a
+unit through scenery. Not tried: a real graphics card, the web export, and splitting the
+multimeshes into blocks so that off-screen plants are culled, which is the next thing to do
+if frame time suffers.
