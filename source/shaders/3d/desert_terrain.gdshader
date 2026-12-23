@@ -408,10 +408,12 @@ void fragment()
   tuft_cover *= (1.0 - bare_rock) * (1.0 - stone * 0.7) * (1.0 - hardpan * 0.6) *
       step(-0.08, world_position.y) * step(0.93, world_normal.y);
   float blades = 0.0;
-  if (detail > 0.0 && tuft_cover > 0.01)
+  // they are side views: a camera that looks straight down (the start picker's) has no side
+  // to see, and would be painted over in square blocks
+  vec2 toward = INV_VIEW_MATRIX[2].xz;
+  float level_length = length(toward);
+  if (detail > 0.0 && tuft_cover > 0.01 && level_length > 0.2)
   {
-    vec2 toward = INV_VIEW_MATRIX[2].xz;
-    float level_length = max(length(toward), 0.05);
     vec4 stood = tussocks(color, p, dFdx(p), dFdy(p), toward / level_length,
         INV_VIEW_MATRIX[2].y / level_length, tuft_cover, TIME);
     color = mix(color, stood.rgb, detail);
