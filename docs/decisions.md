@@ -2275,3 +2275,27 @@ markers. The sky they mirror is painted into their colour, so day and rain look 
 Lake water keeps its specular, but not where duckweed lies, which had white rims at night.
 Tussocks are skipped for a camera that looks straight down; the start picker's preview of
 Plain & Simple was covered in square blocks.
+
+## 2026-12-23: outcrops are wrecks and ruins, built in code
+
+Destin asked for better graphics "using pure code", so for world scenery this overrides the
+image-to-3D line in docs/art-direction.md. No reference image: his sentence and the Zone
+direction were the brief.
+
+Each rock outcrop (same collision circle, same navmesh) is now one set piece that fills it:
+a burnt-out truck or armoured carrier, a fallen pylon, a concrete building corner, a ruined
+hut or broken walls, on a mound of masonry, with weeds and a few mossy stones round the rim.
+The least used piece that fits is taken, from a random generator of its own seeded by the
+map, so the map generator's numbers and the other scatter do not move. A thin litter of
+barrels, tyres, posts and sleepers lies on open ground and blocks nothing. Boulders, slabs,
+crags and pebbles are grey-green mossy stone; the sandstone spires are gone.
+
+The meshes are built in source/match/environment/ruins/ by one ArrayMesh builder and drawn
+by one shader (ruin_surface.gdshader) that weathers each surface by its kind (paint, steel,
+concrete, stone and so on) from one noise texture made on the CPU. There are no image files.
+Vertex colours are read raw in Compatibility and decoded in Forward+ (OUTPUT_IS_SRGB): the
+two renderers do not hand them over alike, which was measured with a colour patch.
+
+Vehicles sit on a flattened mound so that the rubble does not hide their wheels. The old
+rock .glb files in assets/models/ironbound/env/ are no longer loaded and are left for a
+cleanup of their own, with their entries in tools/blender/build_assets.py.
