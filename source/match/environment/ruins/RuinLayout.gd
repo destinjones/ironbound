@@ -3,8 +3,8 @@ extends RefCounted
 # Where the ruins go. Every rock outcrop of the map becomes one scene that fills its circle
 # (the circle is what blocks movement), and a thin litter of story debris is left on open
 # ground, which blocks nothing. Placements are [model name, Transform3D] for DesertScatter,
-# from random numbers of their own seeded by the map, so neither the map generator's numbers
-# nor the other scatter's move.
+# from random numbers of their own seeded by the map, so the map generator's numbers do not
+# move. (The grass, bushes and pebbles do: the old outcrop rocks drew from their generator.)
 
 const Water = preload("res://source/match/maps/WaterLayout.gd")
 

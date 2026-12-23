@@ -13,9 +13,10 @@ const Stones = preload("res://source/match/environment/ruins/RuinStones.gd")
 const SurfaceShader = preload("res://source/shaders/3d/ruin_surface.gdshader")
 
 const NOISE_SIZE = 256
+# drab army paint: nothing near a bright team colour, so that a hulk is never taken for a unit
 const OLIVE = Color(0.52, 0.58, 0.34)
-const SLATE = Color(0.45, 0.62, 0.68)
-const OCHRE = Color(0.78, 0.63, 0.28)
+const GREY = Color(0.43, 0.44, 0.39)
+const KHAKI = Color(0.55, 0.47, 0.32)
 const CARRIER_GREEN = Color(0.47, 0.57, 0.40)
 
 static var _meshes = {}
@@ -30,9 +31,9 @@ static func mesh(name: String) -> ArrayMesh:
 		"ruin_truck_a":
 			Vehicles.truck(m, OLIVE, true)
 		"ruin_truck_b":
-			Vehicles.truck(m, SLATE, false)
+			Vehicles.truck(m, GREY, false)
 		"ruin_truck_c":
-			Vehicles.truck(m, OCHRE, false)
+			Vehicles.truck(m, KHAKI, false)
 		"ruin_carrier":
 			Vehicles.carrier(m, CARRIER_GREEN)
 		"ruin_corner":

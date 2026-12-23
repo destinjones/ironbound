@@ -37,7 +37,11 @@ varying vec3 world_normal;
 void vertex()
 {
   world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-  world_normal = normalize(mat3(MODEL_MATRIX) * NORMAL);
+  // the heaps are scaled more across than up, so a normal is divided by the square of each
+  // axis' scale before it is turned
+  mat3 m = mat3(MODEL_MATRIX);
+  vec3 squared = vec3(dot(m[0], m[0]), dot(m[1], m[1]), dot(m[2], m[2]));
+  world_normal = normalize(m * (NORMAL / squared));
 }
 
 vec4 triplanar(vec3 p, vec3 weights)
