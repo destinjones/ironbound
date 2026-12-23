@@ -8,9 +8,9 @@ extends RefCounted
 const TerrainMaterial = preload(
 	"res://source/match/resources/materials/desert_terrain.material.tres"
 )
-# the stagnant water of water.gdshader: tea-brown shallows over a near black middle
-const WATER_SHALLOW = Color("#3f3920")
-const WATER_DEEP = Color("#121d1d")
+# water.gdshader as a map colour: clearly blue, since lakes and seas block movement
+const WATER_SHALLOW = Color("#5d8499")
+const WATER_DEEP = Color("#33566f")
 const LIGHT_DIRECTION = Vector2(-0.6, -0.8)  # from the top left, like the in-match sun
 
 
