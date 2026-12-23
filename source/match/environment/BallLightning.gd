@@ -65,6 +65,7 @@ func _ready():
 	_halo.mesh = quad
 	_halo_material.albedo_texture = glow
 	_halo_material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	_halo_material.billboard_keep_scale = true  # or the glow ignores the node's size
 	_halo.material_override = _halo_material
 	_arc_material.vertex_color_use_as_albedo = true
 	_arcs.material_override = _arc_material
