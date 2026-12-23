@@ -1,6 +1,8 @@
 [gd_resource type="ShaderMaterial" load_steps=6 format=3]
 
 [ext_resource type="Shader" path="res://source/shaders/3d/water.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/textures/ground/ground_noise.png" id="2_noise"]
+[ext_resource type="Texture2D" path="res://assets/textures/ground/ground_soil.png" id="3_soil"]
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_waves"]
 frequency = 0.03
@@ -14,18 +16,9 @@ as_normal_map = true
 bump_strength = 6.0
 noise = SubResource("FastNoiseLite_waves")
 
-[sub_resource type="FastNoiseLite" id="FastNoiseLite_foam"]
-seed = 11
-frequency = 0.06
-
-[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_foam"]
-width = 128
-height = 128
-seamless = true
-noise = SubResource("FastNoiseLite_foam")
-
 [resource]
-render_priority = 0
+render_priority = -1
 shader = ExtResource("1_shader")
 shader_parameter/wave_normals = SubResource("NoiseTexture2D_waves")
-shader_parameter/foam_noise = SubResource("NoiseTexture2D_foam")
+shader_parameter/noise_map = ExtResource("2_noise")
+shader_parameter/soil_map = ExtResource("3_soil")

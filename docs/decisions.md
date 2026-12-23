@@ -2224,3 +2224,81 @@ mesh each) are thinned, which keeps the scatter near the 1.5M budget: Four Oases
 unit through scenery. Not tried: a real graphics card, the web export, and splitting the
 multimeshes into blocks so that off-screen plants are culled, which is the next thing to do
 if frame time suffers.
+
+## 2026-12-23: the Zone's ground and water are drawn by code
+
+Destin called the graphics lazy and said better ones can be built in pure code. For world
+scenery that overrides the image-to-3D pipeline of docs/art-direction.md, which still stands
+for units. desert_terrain.gdshader now draws mud, bare earth, moss cushions, dead grass, leaf
+litter, twigs and roots, gravel, cracked flats and standing water that mirrors the grey sky.
+water.gdshader draws stagnant water with tea-brown shallows, duckweed and a muddy shore in
+place of the turquoise water and its white rim. Their textures come from
+tools/textures/make_ground_textures.py; nothing is scanned or painted. Every old uniform name
+and vertex colour channel keeps its meaning, `puddle_sky` and `puddle_amount` are new, and no
+vertex moved. Hand-made maps swap to the same material, their meshes untouched. The minimap
+and the start picker follow the new colours.
+
+Dead grass stands up as side views painted on the ground where the camera sees them, worked
+out per pixel from the view ray. They turn with the camera, add no triangles and are never
+drawn over a unit. Why not meshes: scatter belongs to the forest slice, and thousands more
+tufts would cost draw time on the web build.
+
+classic.json has no `terrain` section, so Classic now draws the Zone's colours. Stylised
+recolours the new ground with its sands and keeps the puddles and tussocks. Neither was
+rendered; both are marked for deletion.
+
+Ten gaps against the direction in the first complete build, harshest first: (1) dead grass
+was pale scratches on flat dirt, no tussocks and no height; (2) sodden ground was near-black
+blobs with smooth edges, like scorch marks, with nothing wet about them; (3) puddles were
+flat slate cut-outs with ruled streaks and a wide black ring; (4) infantry bodies sink into
+the ground and only their player-colour markers carry them; (5) moss is flat green paint;
+(6) the lake shore is a uniform smooth ring and duckweed barely reads under Forward+ fog;
+(7) at 60 m the ground is a mottle of same-sized patches, near to camouflage; (8) leaf litter
+is one orange-brown confetti of one size; (9) gravel reads as grey speckle and roots are
+mostly under the canopies; (10) nothing in the ground says people left it: no ruts, broken
+road or rubbish. Fixed here, the top three: the standing tussocks; a narrower, lighter ring,
+lighter mud and specks of water in its dents; brown shallows, a bright near lip and rounder
+cloud in the puddles. The other seven are open.
+
+Measured in the cloud container on a software renderer (no GPU). Ground and water alone, old
+and new shaders in turn in one process, median frame at 1280x720 with 4x MSAA: 897 to 1031 ms
+at play zoom (+15 %), 913 to 1221 ms at a lake (+34 %), 1668 to 1784 ms at 60 m (+7 %). Whole
+match frame times swung by 2x with the machine's load and settle nothing. The cost on a
+graphics card and in a browser needs Destin's PC. Loading the two materials takes 0.2 s where
+it took 0.01 s (headless), and the four textures add 6.5 MB to an export. No mesh changed:
+scatter stays at 715,982 triangles. validate_data 0 errors and 0 warnings, gdlint and
+gdformat clean, smoke 10 of 10.
+
+Review, same day. Standing water, its sodden ring and the specks in the mud have no specular:
+at night the low light drew bright dots and lines along every bank, much like player-colour
+markers. The sky they mirror is painted into their colour, so day and rain look as before.
+Lake water keeps its specular, but not where duckweed lies, which had white rims at night.
+Tussocks are skipped for a camera that looks straight down; the start picker's preview of
+Plain & Simple was covered in square blocks.
+
+## 2026-12-23: lakes have to read at a glance
+
+Seen on an RTX 3060 (2560x1440, High), the new water could not be told from the ground: near
+black, no edge, puddles the same colour, and black blobs on the minimap. Lakes block movement,
+so water.gdshader is now a blue-grey mirror with an unbroken pale water line (none around
+reeds or stumps: a sudden jump in depth is not a shore), puddles are muddier and a little
+fewer, and the minimap and start picker use a clear blue. Infantry are still harder to pick
+out on the new ground than on the old; not changed.
+
+Frame rate on that card, one full four-player match on Desert Expanse each, with forest,
+ground and ruins together and before this change: 113 fps average before them and 80 after,
+slowest 1 % of frames about 65 and 50.
+
+## 2026-12-23: fords are drawn pale, from the map layout
+
+The darker water made the Twin Isles fords look like open sea, so the one way across read as
+blocked. Depth alone cannot tell a ford from deep water once the water is nearly opaque, so the
+map generator now hands the water shader a mask of the layout's shallows: pale gravel there,
+with less water over it. The pale water line is a little softer, and no longer caps a stump
+that sits just under the surface.
+
+Follow-up after review and a second look on a graphics card: the water now draws first among
+the see-through surfaces (render priority -1), because ground marks on a ford were painted over
+by it; the ford mask stops at the map edge; it is read from the movement grid; and the start
+picker shows the fords too.
+No burnt mark is left where it would lie on water: with the water drawn first it floated on the sea.

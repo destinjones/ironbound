@@ -715,10 +715,34 @@ func _build_water():
 	plane.subdivide_width = 0
 	plane.subdivide_depth = 0
 	plane.material = WaterMaterial
+	var fords = _ford_mask()
+	if fords != null:  # the water shader draws the crossings pale
+		plane.material = WaterMaterial.duplicate()
+		plane.material.set_shader_parameter("ford_mask", fords)
+		plane.material.set_shader_parameter("map_size", size)
 	water_mesh.mesh = plane
 	water_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	water_mesh.position = Vector3(size.x / 2.0, WATER_LEVEL, size.y / 2.0)
 	add_child(water_mesh)
+
+
+func _ford_mask() -> Texture2D:
+	"""white over the shallows, black elsewhere, one texel a metre; null without any"""
+	if water.bodies.all(func(body): return body.depth != WaterLayout.Depth.SHALLOW):
+		return null
+	var image = Image.create(int(size.x), int(size.y), false, Image.FORMAT_L8)
+	# from the movement grid (half a metre), so the cost does not grow with the bodies painted
+	for y in range(image.get_height()):
+		for x in range(image.get_width()):
+			var shallow = 0
+			for offset in [
+				Vector2(0.25, 0.25), Vector2(0.75, 0.25), Vector2(0.25, 0.75), Vector2(0.75, 0.75)
+			]:
+				if water.depth_fast(Vector2(x, y) + offset) == WaterLayout.Depth.SHALLOW:
+					shallow += 1
+			var value = shallow / 4.0
+			image.set_pixel(x, y, Color(value, value, value))
+	return ImageTexture.create_from_image(image)
 
 
 func _build_spawn_points():
