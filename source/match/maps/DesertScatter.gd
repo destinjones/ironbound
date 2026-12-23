@@ -174,6 +174,8 @@ func _drift(table: Dictionary, centre: Vector2, count: int, spread: float):
 	var roomy = not _map.is_obstructed(centre, spread) and not _map.is_reserved(centre, spread)
 	for i in range(count):
 		var pos = _around(centre, spread)
+		if i == 0:
+			pos = centre  # the one spot the caller has already found clear
 		if i == 0 or roomy or _open_spot(pos):
 			_plant(_weighted(table), pos, Vector2(0.7, 1.3), 0.02, 0.12)
 
@@ -254,7 +256,8 @@ func _scatter_lake_shores():
 				elif shore < 0.95:
 					# birches stand on the bank, not in the shallows
 					pos = lake.center + rim * _flora.randf_range(1.24, 1.36)
-					_plant(_pick_of(["birch_a", "birch_b", "birch_c"]), pos, Vector2(0.6, 0.85))
+					if not _map.is_reserved(pos):
+						_plant(_pick_of(["birch_a", "birch_b", "birch_c"]), pos, Vector2(0.6, 0.85))
 
 
 func _pick_of(names):
@@ -311,7 +314,7 @@ func _scatter_open_ground():
 func _scatter_ground_cover():
 	"""dead grass in drifts, bracken where it is damp, scrub, the odd snag, stump and log.
 	The map's obstruction test walks every wood, so it is asked only where something grows"""
-	var cell = 2.3 / sqrt(_lavish())
+	var cell = 2.3 / pow(_lavish(), 0.75)
 	var x = 0.0
 	while x < _map.size.x:
 		var z = 0.0
@@ -365,8 +368,9 @@ func _lavish() -> float:
 
 
 func _scatter_pebbles():
-	"""small stones in loose clusters: open ground reads as real ground, not a flat colour"""
-	var cell = 1.8
+	"""small stones in loose clusters: open ground reads as real ground, not a flat colour.
+	They cost a whole boulder mesh each for a few pixels, so large maps get far fewer"""
+	var cell = 1.8 / pow(_lavish(), 2.0)
 	var x = 0.0
 	while x < _map.size.x:
 		var z = 0.0

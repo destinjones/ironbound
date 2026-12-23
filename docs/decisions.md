@@ -2213,8 +2213,12 @@ triangle's edge, and pow() of it is NaN, which the glow pass turns into a white 
 Compatibility renderer wants ALBEDO in sRGB (OUTPUT_IS_SRGB), so converting to linear there
 turns every dark plant black.
 
-Cost on Desert Expanse: the scatter goes from 716k to 1.22M triangles and takes about
-0.13 s longer to generate. On larger maps the ground cover and outer woods are thinned;
-Four Oases is still 2.1M (it was 1.4M, a third of it pebbles). Not tried: a real graphics
-card, the web export, and splitting the multimeshes into blocks so that off-screen plants
-are culled, which is the next thing to do if frame time suffers.
+Cost on Desert Expanse: the scatter goes from 716k to 1.22M triangles and takes roughly
+0.1 to 0.2 s longer to generate (up to 0.3 s on the larger maps, on a loaded machine). On
+maps over 130 m the ground cover, the outer woods and above all the pebbles (a whole boulder
+mesh each) are thinned, which keeps the scatter near the 1.5M budget: Four Oases is 1.56M
+(2.1M before the thinning). The new trees are up to about 6 m where the old props stopped at
+3.5 m, so a wood hides somewhat more of a unit standing just north of it; nothing draws a
+unit through scenery. Not tried: a real graphics card, the web export, and splitting the
+multimeshes into blocks so that off-screen plants are culled, which is the next thing to do
+if frame time suffers.
