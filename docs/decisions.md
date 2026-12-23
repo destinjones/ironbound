@@ -2301,3 +2301,4 @@ Follow-up after review and a second look on a graphics card: the water now draws
 the see-through surfaces (render priority -1), because ground marks on a ford were painted over
 by it; the ford mask stops at the map edge; it is read from the movement grid; and the start
 picker shows the fords too.
+No burnt mark is left where it would lie on water: with the water drawn first it floated on the sea.
