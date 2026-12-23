@@ -7,12 +7,12 @@ extends SceneTree
 # Prints one line per problem and exits with code 1 when there is at least one error.
 # Warnings (like a missing translation) do not fail the check.
 
+const Flora = preload("res://source/match/environment/flora/Flora.gd")
+
 var GameData = null  # loaded once autoloads exist, unit scripts depend on them
 var Unit = null
 var Structure = null
 var FairStart = null
-
-const Flora = preload("res://source/match/environment/flora/Flora.gd")
 
 const UNIT_FIELDS = ["id", "category", "name", "cost"]
 const KNOWN_UNIT_FIELDS = [
