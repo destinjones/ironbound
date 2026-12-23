@@ -167,5 +167,16 @@
 		"sharpen": 0.25,
 		"vignette": 0.3,
 		"grain": 0.05
+	},
+	"forward_plus": {
+		"environment": {
+			"tonemap_exposure": 1.8
+		},
+		"sun": {
+			"energy": 1.8
+		},
+		"ambient": {
+			"energy": 2.2
+		}
 	}
 }

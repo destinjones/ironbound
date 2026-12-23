@@ -976,6 +976,16 @@ func _check_looks():
 		if look == null:
 			_error(where, "is not a JSON object")
 			continue
+		var forward_plus = look.get("forward_plus", {})
+		if not forward_plus is Dictionary:
+			_error(where, "'forward_plus' must be an object")
+		else:
+			for section in forward_plus:
+				var path = "forward_plus." + section
+				if not section in ["environment", "sky", "sun", "ambient", "terrain", "grade"]:
+					_error(where, "'{0}' is not a section it can override".format([path]))
+				elif not forward_plus[section] is Dictionary:
+					_error(where, "'{0}' must be an object".format([path]))
 		if look.has("haze_color"):
 			var haze_color = look["haze_color"]
 			var is_color = haze_color is Array and haze_color.size() in [3, 4]

@@ -23,6 +23,9 @@ extends Node
 #   terrain:     desert_terrain.gdshader uniforms
 #   grade:       look_grade.gdshader uniforms (colour grade, tilt-shift, vignette, grain)
 #   outline:     look_outline.gdshader uniforms; lines are drawn only when this is present
+#   forward_plus: overrides of the sections above for the Forward+ and mobile renderers.
+#                Looks are written for the Compatibility renderer (web build, old cards); the
+#                others light in linear space and draw the same numbers much darker.
 #
 # Atmosphere.gd asks this node for the sun, ambient and haze multipliers every frame, so the
 # weather keeps working on top of any look.
@@ -106,13 +109,28 @@ func apply(id):
 		id = CLASSIC_LOOK
 		loaded = {}
 	look_id = id
-	definition = loaded
+	definition = for_renderer(loaded, RenderingServer.get_current_rendering_method())
 	var match_node = get_parent()
 	_apply_environment(match_node)
 	_apply_sun(match_node)
 	_apply_terrain()
 	_apply_grade()
 	_apply_outline()
+
+
+static func for_renderer(loaded, rendering_method):
+	"""the look as `rendering_method` should draw it: its forward_plus sections laid over it
+	for every renderer but Compatibility"""
+	var overrides = loaded.get("forward_plus", {})
+	if rendering_method == "gl_compatibility" or overrides.is_empty():
+		return loaded
+	var merged = loaded.duplicate(true)
+	for section in overrides:
+		if overrides[section] is Dictionary and merged.get(section) is Dictionary:
+			merged[section].merge(overrides[section], true)
+		else:
+			merged[section] = overrides[section]
+	return merged
 
 
 func get_sun_energy_multiplier():
