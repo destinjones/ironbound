@@ -2305,3 +2305,16 @@ cleanup of their own, with their entries in tools/blender/build_assets.py.
 From review: wreck paint is drab (olive, grey, khaki, army green), because a slate-blue hulk
 read like a blue team truck. A boulder is 140 triangles (it was 560, and there are hundreds,
 most of them knee-high).
+
+## 2026-12-23: lakes have to read at a glance
+
+Seen on an RTX 3060 (2560x1440, High), the new water could not be told from the ground: near
+black, no edge, puddles the same colour, and black blobs on the minimap. Lakes block movement,
+so water.gdshader is now a blue-grey mirror with an unbroken pale water line (none around
+reeds or stumps: a sudden jump in depth is not a shore), puddles are muddier and a little
+fewer, and the minimap and start picker use a clear blue. Infantry are still harder to pick
+out on the new ground than on the old; not changed.
+
+Frame rate on that card, one full four-player match on Desert Expanse each, with forest,
+ground and ruins together and before this change: 113 fps average before them and 80 after,
+slowest 1 % of frames about 65 and 50.

@@ -1,15 +1,18 @@
 shader_type spatial;
 render_mode blend_mix, cull_back, specular_schlick_ggx;
 
-// Stagnant water: tea-brown in the shallows, nearly black where it is deep, a dull mirror of
-// the overcast, rafts of duckweed and scum, and a shore that fades into the mud.
+// Stagnant water: a cold slate mirror of the overcast, dark where it is deep, rafts of
+// duckweed and scum, and a pale unbroken water line. Lakes block movement, so their colour and
+// edge have to stand out from the mud at any zoom, on the graphics card a player owns.
 
-uniform vec3 shallow_color : source_color = vec3(0.37, 0.25, 0.085);
-uniform vec3 deep_color : source_color = vec3(0.035, 0.055, 0.05);
+uniform vec3 shallow_color : source_color = vec3(0.2, 0.27, 0.29);
+uniform vec3 deep_color : source_color = vec3(0.07, 0.13, 0.19);
 uniform vec3 mud_color : source_color = vec3(0.27, 0.2, 0.11);
 uniform vec3 scum_color : source_color = vec3(0.45, 0.54, 0.11);
 // what the open water mirrors
-uniform vec3 sky_color : source_color = vec3(0.34, 0.39, 0.40);
+uniform vec3 sky_color : source_color = vec3(0.36, 0.47, 0.57);
+// the water line
+uniform vec3 edge_color : source_color = vec3(0.62, 0.7, 0.72);
 uniform float depth_for_deep = 0.95;
 // share of the water the duckweed likes, more of it along the banks
 uniform float scum_amount = 1.0;
@@ -72,7 +75,7 @@ void fragment()
   float cloud = textureLod(noise_map, p / vec2(27.0, 15.0) + TIME * flow * 0.5, 2.0).g;
   float streak = textureLod(noise_map, p / vec2(12.0, 5.5) - TIME * flow * 0.3, 1.5).b;
   float sheen = smoothstep(0.2, 1.0, cloud * 0.65 + streak * 0.35 + (broad.b - 0.5) * 0.15) * tea;
-  color = mix(color, sky_color, sheen * 0.5);
+  color = mix(color, sky_color, tea * (0.3 + sheen * 0.4));
   // the thin bright lip where still water meets the mud
   float lip = smoothstep(0.02, 0.05, d) * (1.0 - smoothstep(0.05, 0.11, d));
   color = mix(color, sky_color, lip * smoothstep(0.35, 0.75, fine.g) * 0.55);
@@ -87,17 +90,24 @@ void fragment()
   float thick = smoothstep(0.74, 0.86, raft);
   float loose = smoothstep(0.58, 0.8, raft) * smoothstep(0.12, 0.3, dots);
   float scum = max(thick * mix(0.72, 1.0, smoothstep(0.05, 0.3, dots)), loose);
-  scum *= smoothstep(0.02, 0.1, d);
+  // never over the water line
+  scum *= smoothstep(0.14, 0.24, d);
   // far off the single leaves merge into a flat stain
   scum = mix(smoothstep(0.62, 0.86, raft) * 0.8, scum,
       1.0 - smoothstep(0.05, 0.14, pixel));
   vec3 weed = scum_color * (0.55 + 0.75 * mix(0.5, dots, step(0.05, dots)) + 0.3 * (fine.b - 0.5));
   color = mix(color, weed, scum);
+  // the water line: an unbroken pale band, held at two pixels or more when zoomed far out
+  float edge_end = max(0.13, 0.04 + fwidth(water_depth) * 2.5);
+  float edge = smoothstep(0.015, 0.04, d) * (1.0 - smoothstep(edge_end - 0.03, edge_end, d));
+  // the bed rises gently to a shore: a jump in depth is a reed or a stump, which gets no line
+  edge *= 1.0 - smoothstep(0.07, 0.16, fwidth(water_depth));
+  color = mix(color, edge_color, edge * 0.75);
 
   ALBEDO = color;
   float shore = smoothstep(0.0, 0.05, d);
-  float body = mix(0.72, 0.97, smoothstep(0.08, depth_for_deep * 0.8, d));
-  ALPHA = shore * max(body, max(scum * 0.96, sheen * 0.7));
+  float body = mix(0.9, 0.98, smoothstep(0.08, depth_for_deep * 0.8, d));
+  ALPHA = shore * max(body, max(scum * 0.96, edge));
   ROUGHNESS = mix(0.05, 0.85, scum);
   // none where any weed lies: half covered, the low night light rimmed every raft in white
   SPECULAR = 0.5 * (1.0 - smoothstep(0.0, 0.05, scum));
