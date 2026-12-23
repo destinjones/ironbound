@@ -2268,3 +2268,9 @@ graphics card and in a browser needs Destin's PC. Loading the two materials take
 it took 0.01 s (headless), and the four textures add 6.5 MB to an export. No mesh changed:
 scatter stays at 715,982 triangles. validate_data 0 errors and 0 warnings, gdlint and
 gdformat clean, smoke 10 of 10.
+
+Review, same day. Standing water, its sodden ring and the specks in the mud have no specular:
+at night the low light drew bright dots and lines along every bank, much like player-colour
+markers. The sky they mirror is painted into their colour, so day and rain look as before.
+Tussocks are skipped for a camera that looks straight down; the start picker's preview of
+Plain & Simple was covered in square blocks.
