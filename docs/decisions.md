@@ -2208,7 +2208,9 @@ vertex and a tint per instance in one shader (flora.gdshader) that also bends in
 Tumbleweeds and dust devils are off (max 0 in data/wind.json). The old glb files stay in
 assets/models/ironbound/env/ until someone decides to delete them.
 
-Two traps worth remembering. With MSAA a vertex colour can be carried just below zero at a
+Three traps worth remembering. The map generator is @tool, so what it calls runs inside the
+editor, where a script that is not @tool never gets its static variables: Flora.gd is @tool,
+or a desert map opens in the editor with no plants. With MSAA a vertex colour can be carried just below zero at a
 triangle's edge, and pow() of it is NaN, which the glow pass turns into a white blot. The
 Compatibility renderer wants ALBEDO in sRGB (OUTPUT_IS_SRGB), so converting to linear there
 turns every dark plant black.

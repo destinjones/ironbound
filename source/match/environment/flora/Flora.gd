@@ -1,8 +1,11 @@
+@tool
 extends RefCounted
 
 # Every plant of the Zone, built in code: the catalogue of names the map scatter (and the
 # timber stands) ask for. mesh(name) makes a plant once and hands the same ArrayMesh to
 # everyone; all of them share one material, so Wind.gd copies it before bending a plant.
+# @tool because the map generator is: in the editor a script without it never gets its
+# static cache, and the map opens with no plants.
 
 const FloraMesh = preload("res://source/match/environment/flora/FloraMesh.gd")
 const Conifers = preload("res://source/match/environment/flora/Conifers.gd")
