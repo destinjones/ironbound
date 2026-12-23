@@ -168,7 +168,7 @@ func _build_preview() -> SubViewportContainer:
 	if water != null:
 		# the water shader reflects the sky, which reads as white from straight above
 		var flat_water = StandardMaterial3D.new()
-		flat_water.albedo_color = Color(0.07, 0.11, 0.1)
+		flat_water.albedo_color = Color(0.13, 0.22, 0.29)
 		flat_water.roughness = 0.6
 		water.material_override = flat_water
 	var container = SubViewportContainer.new()
