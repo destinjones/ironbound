@@ -561,6 +561,8 @@ func _follow_camera():
 
 func _update_lightning(delta):
 	_flash = max(_flash - delta * 6.0, 0.0)
+	if not random_weather:
+		return  # a held weather (screenshots, tests, the harness) keeps a quiet sky
 	var raining = _current.rain >= 0.8
 	if raining:
 		_lightning_cooldown -= delta
@@ -568,8 +570,8 @@ func _update_lightning(delta):
 			_lightning_cooldown = _rng.randf_range(5.0, 18.0)
 			strike_lightning()
 	var look = get_tree().get_first_node_in_group("look")
-	if look == null or not random_weather:
-		return  # a held weather (screenshots, tests, the harness) keeps a quiet sky
+	if look == null:
+		return
 	# some looks have lightning out of a dry sky by day, and ball lightning at any hour
 	var dry_range = look.get_dry_lightning_range()
 	if dry_range != null and not raining and not _time_of_day.is_night():
