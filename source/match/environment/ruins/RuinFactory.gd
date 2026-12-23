@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 
 # Every code-built prop of the scatter by name: mesh(name) is what DesertScatter asks before
