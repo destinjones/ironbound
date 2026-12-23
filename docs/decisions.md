@@ -2224,3 +2224,47 @@ mesh each) are thinned, which keeps the scatter near the 1.5M budget: Four Oases
 unit through scenery. Not tried: a real graphics card, the web export, and splitting the
 multimeshes into blocks so that off-screen plants are culled, which is the next thing to do
 if frame time suffers.
+
+## 2026-12-23: the Zone's ground and water are drawn by code
+
+Destin called the graphics lazy and said better ones can be built in pure code. For world
+scenery that overrides the image-to-3D pipeline of docs/art-direction.md, which still stands
+for units. desert_terrain.gdshader now draws mud, bare earth, moss cushions, dead grass, leaf
+litter, twigs and roots, gravel, cracked flats and standing water that mirrors the grey sky.
+water.gdshader draws stagnant water with tea-brown shallows, duckweed and a muddy shore in
+place of the turquoise water and its white rim. Their textures come from
+tools/textures/make_ground_textures.py; nothing is scanned or painted. Every old uniform name
+and vertex colour channel keeps its meaning, `puddle_sky` and `puddle_amount` are new, and no
+vertex moved. Hand-made maps swap to the same material, their meshes untouched. The minimap
+and the start picker follow the new colours.
+
+Dead grass stands up as side views painted on the ground where the camera sees them, worked
+out per pixel from the view ray. They turn with the camera, add no triangles and are never
+drawn over a unit. Why not meshes: scatter belongs to the forest slice, and thousands more
+tufts would cost draw time on the web build.
+
+classic.json has no `terrain` section, so Classic now draws the Zone's colours. Stylised
+recolours the new ground with its sands and keeps the puddles and tussocks. Neither was
+rendered; both are marked for deletion.
+
+Ten gaps against the direction in the first complete build, harshest first: (1) dead grass
+was pale scratches on flat dirt, no tussocks and no height; (2) sodden ground was near-black
+blobs with smooth edges, like scorch marks, with nothing wet about them; (3) puddles were
+flat slate cut-outs with ruled streaks and a wide black ring; (4) infantry bodies sink into
+the ground and only their player-colour markers carry them; (5) moss is flat green paint;
+(6) the lake shore is a uniform smooth ring and duckweed barely reads under Forward+ fog;
+(7) at 60 m the ground is a mottle of same-sized patches, near to camouflage; (8) leaf litter
+is one orange-brown confetti of one size; (9) gravel reads as grey speckle and roots are
+mostly under the canopies; (10) nothing in the ground says people left it: no ruts, broken
+road or rubbish. Fixed here, the top three: the standing tussocks; a narrower, lighter ring,
+lighter mud and specks of water in its dents; brown shallows, a bright near lip and rounder
+cloud in the puddles. The other seven are open.
+
+Measured in the cloud container on a software renderer (no GPU). Ground and water alone, old
+and new shaders in turn in one process, median frame at 1280x720 with 4x MSAA: 897 to 1031 ms
+at play zoom (+15 %), 913 to 1221 ms at a lake (+34 %), 1668 to 1784 ms at 60 m (+7 %). Whole
+match frame times swung by 2x with the machine's load and settle nothing. The cost on a
+graphics card and in a browser needs Destin's PC. Loading the two materials takes 0.2 s where
+it took 0.01 s (headless), and the four textures add 6.5 MB to an export. No mesh changed:
+scatter stays at 715,982 triangles. validate_data 0 errors and 0 warnings, gdlint and
+gdformat clean, smoke 10 of 10.
