@@ -98,7 +98,10 @@ static func from_unit(unit, material_override):
 			copy.material_override = material_override
 		else:
 			for surface in range(mesh.mesh.get_surface_count()):
-				copy.set_surface_override_material(surface, mesh.get_active_material(surface))
+				var material = mesh.get_active_material(surface)
+				if material != null:  # the fallen are not outlined through trees
+					material = material.get_meta("without_outline", material)
+				copy.set_surface_override_material(surface, material)
 		copy.transform = to_local * mesh.global_transform
 		wreck.add_child(copy)
 		wreck._parts.append(copy)
