@@ -731,10 +731,16 @@ func _ford_mask() -> Texture2D:
 	if water.bodies.all(func(body): return body.depth != WaterLayout.Depth.SHALLOW):
 		return null
 	var image = Image.create(int(size.x), int(size.y), false, Image.FORMAT_L8)
+	# from the movement grid (half a metre), so the cost does not grow with the bodies painted
 	for y in range(image.get_height()):
 		for x in range(image.get_width()):
-			var inside = -water.shallow_distance(Vector2(x + 0.5, y + 0.5))
-			var value = smoothstep(-0.6, 0.6, inside)
+			var shallow = 0
+			for offset in [
+				Vector2(0.25, 0.25), Vector2(0.75, 0.25), Vector2(0.25, 0.75), Vector2(0.75, 0.75)
+			]:
+				if water.depth_fast(Vector2(x, y) + offset) == WaterLayout.Depth.SHALLOW:
+					shallow += 1
+			var value = shallow / 4.0
 			image.set_pixel(x, y, Color(value, value, value))
 	return ImageTexture.create_from_image(image)
 

@@ -171,12 +171,28 @@ func _build_preview() -> SubViewportContainer:
 		flat_water.albedo_color = Color(0.13, 0.22, 0.29)
 		flat_water.roughness = 0.6
 		water.material_override = flat_water
+		_light_fords(flat_water, water.mesh, Vector2(map_size))
 	var container = SubViewportContainer.new()
 	container.stretch = true
 	container.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	container.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	container.add_child(viewport)
 	return container
+
+
+func _light_fords(material, plane, map_size):
+	"""the crossings pale on the flat water, so the islands do not read as cut off"""
+	var mask = plane.material.get_shader_parameter("ford_mask")
+	if mask == null:
+		return
+	var scale = plane.size / map_size  # the plane runs past the map; the mask covers the map only
+	material.uv1_scale = Vector3(scale.x, scale.y, 1.0)
+	material.uv1_offset = Vector3((1.0 - scale.x) * 0.5, (1.0 - scale.y) * 0.5, 0.0)
+	material.texture_repeat = false
+	material.emission_enabled = true
+	material.emission = Color(0.3, 0.24, 0.1)
+	material.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+	material.emission_texture = mask
 
 
 # UI
