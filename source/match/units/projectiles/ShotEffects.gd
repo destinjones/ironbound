@@ -99,14 +99,7 @@ static func hit_flash(target):
 		target.get_meta("_hit_flash_meshes") if target.has_meta("_hit_flash_meshes") else null
 	)
 	if meshes == null:
-		meshes = target.find_children("*", "GeometryInstance3D", true, false).filter(
-			func(mesh):
-				return (
-					mesh is MeshInstance3D
-					and mesh.is_visible_in_tree()
-					and not mesh.has_meta("no_hit_flash")
-				)
-		)
+		meshes = _model_meshes(target)
 		target.set_meta("_hit_flash_meshes", meshes)
 	var overlay = _get_resources()["hit_overlay"]
 	for mesh in meshes:
@@ -114,6 +107,20 @@ static func hit_flash(target):
 			mesh.material_overlay = overlay
 	var timer = target.get_tree().create_timer(HIT_FLASH_S, false)
 	timer.timeout.connect(_clear_hit_flash.bind(meshes, overlay))
+
+
+static func _model_meshes(target):
+	"""the meshes of the unit itself. Its selection circle, rally flag and ground marks lie
+	outside these nodes; flashed, the selection circle showed as a big orange square"""
+	var meshes = []
+	for holder_name in ["Geometry", "Wagons"]:  # a train's wagons hang beside its Geometry
+		var holder = target.find_child(holder_name, true, false)
+		if holder == null:
+			continue
+		if holder is MeshInstance3D:
+			meshes.append(holder)
+		meshes.append_array(holder.find_children("*", "MeshInstance3D", true, false))
+	return meshes.filter(func(mesh): return mesh.is_visible_in_tree())
 
 
 static func recoil(shooter, distance):
