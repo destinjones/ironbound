@@ -99,7 +99,8 @@ void fragment()
   float body = mix(0.72, 0.97, smoothstep(0.08, depth_for_deep * 0.8, d));
   ALPHA = shore * max(body, max(scum * 0.96, sheen * 0.7));
   ROUGHNESS = mix(0.05, 0.85, scum);
-  SPECULAR = mix(0.5, 0.2, scum);
+  // none where any weed lies: half covered, the low night light rimmed every raft in white
+  SPECULAR = 0.5 * (1.0 - smoothstep(0.0, 0.05, scum));
   vec3 n1 = texture(wave_normals, p * 0.16 + TIME * flow).rgb;
   vec3 n2 = texture(wave_normals, p * 0.07 - TIME * flow.yx * 1.3).rgb;
   NORMAL_MAP = mix(mix(n1, n2, 0.5), vec3(0.5, 0.5, 1.0), scum);

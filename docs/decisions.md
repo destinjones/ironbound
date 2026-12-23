@@ -2272,5 +2272,6 @@ gdformat clean, smoke 10 of 10.
 Review, same day. Standing water, its sodden ring and the specks in the mud have no specular:
 at night the low light drew bright dots and lines along every bank, much like player-colour
 markers. The sky they mirror is painted into their colour, so day and rain look as before.
+Lake water keeps its specular, but not where duckweed lies, which had white rims at night.
 Tussocks are skipped for a camera that looks straight down; the start picker's preview of
 Plain & Simple was covered in square blocks.
