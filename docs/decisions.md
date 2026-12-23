@@ -2286,9 +2286,11 @@ Each rock outcrop (same collision circle, same navmesh) is now one set piece tha
 a burnt-out truck or armoured carrier, a fallen pylon, a concrete building corner, a ruined
 hut or broken walls, on a mound of masonry, with weeds and a few mossy stones round the rim.
 The least used piece that fits is taken, from a random generator of its own seeded by the
-map, so the map generator's numbers and the other scatter do not move. A thin litter of
-barrels, tyres, posts and sleepers lies on open ground and blocks nothing. Boulders, slabs,
-crags and pebbles are grey-green mossy stone; the sandstone spires are gone.
+map, so the map generator's numbers do not move. The other scatter (grass, bushes, pebbles)
+does land in new places on the same seed, because the old outcrop rocks drew from its
+generator; it is purely visual. A thin litter of barrels, tyres, posts and sleepers lies on
+open ground and blocks nothing. Boulders, slabs, crags and pebbles are grey-green mossy
+stone; the sandstone spires are gone.
 
 The meshes are built in source/match/environment/ruins/ by one ArrayMesh builder and drawn
 by one shader (ruin_surface.gdshader) that weathers each surface by its kind (paint, steel,
@@ -2299,3 +2301,7 @@ two renderers do not hand them over alike, which was measured with a colour patc
 Vehicles sit on a flattened mound so that the rubble does not hide their wheels. The old
 rock .glb files in assets/models/ironbound/env/ are no longer loaded and are left for a
 cleanup of their own, with their entries in tools/blender/build_assets.py.
+
+From review: wreck paint is drab (olive, grey, khaki, army green), because a slate-blue hulk
+read like a blue team truck. A boulder is 140 triangles (it was 560, and there are hundreds,
+most of them knee-high).

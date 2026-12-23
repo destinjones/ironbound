@@ -9,17 +9,18 @@ const STONE = Color(0.47, 0.49, 0.42)
 
 
 static func boulder(m, variant: int):
-	"""one big stone and the bits that split off it; about 1.7 across"""
+	"""one big stone and the bits that split off it; about 1.7 across, and coarsely cut: there
+	are hundreds on a map, most of them knee-high"""
 	var sizes = [Vector3(1.5, 1.25, 1.35), Vector3(1.75, 1.05, 1.2), Vector3(1.3, 0.85, 1.4)]
 	m.use(STONE, Mesher.STONE)
-	m.rock(Vector3(0.0, sizes[variant].y * 0.22, 0.0), sizes[variant], 8, 0.16, 2)
+	m.rock(Vector3(0.0, sizes[variant].y * 0.22, 0.0), sizes[variant], 8, 0.16, 1)
 	for i in range(3):
 		var angle = TAU * i / 3.0 + variant
 		var size = m.rng.randf_range(0.25, 0.55)
 		var at = Vector3(cos(angle) * 0.72, size * 0.14, sin(angle) * 0.62)
 		m.shade(STONE, 0.14)
 		var turn = Vector3(0, m.rng.randf() * TAU, 0)
-		m.rock(at, Vector3(size, size * 0.7, size * 0.85), 5, 0.15, 1, turn)
+		m.rock(at, Vector3(size, size * 0.7, size * 0.85), 5, 0.15, 0, turn)
 
 
 static func pebble(m, variant: int):
