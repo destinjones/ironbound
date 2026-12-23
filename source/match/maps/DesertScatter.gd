@@ -7,6 +7,9 @@ extends RefCounted
 # numbers, so the rocks and pebbles do not move when a wood changes.
 
 const Flora = preload("res://source/match/environment/flora/Flora.gd")
+const RuinFactory = preload("res://source/match/environment/ruins/RuinFactory.gd")
+const RuinLayout = preload("res://source/match/environment/ruins/RuinLayout.gd")
+const RuinWeather = preload("res://source/match/environment/ruins/RuinWeather.gd")
 const MODELS_DIR = "res://assets/models/ironbound/env/"
 # The map generator's three kinds of wood, by the names map files use, as weighted mixes:
 # "pine" is a black spruce wood, "acacia" a birch wood gone to deadfall, "mixed" both.
@@ -117,6 +120,7 @@ func populate(map):
 	_scatter_outer_area()
 	_scatter_outer_woods()
 	_scatter_pebbles()
+	RuinLayout.split_pebbles(_transforms)
 	_build_multimeshes()
 
 
@@ -265,32 +269,9 @@ func _pick_of(names):
 
 
 func _scatter_outcrops():
-	for outcrop in _map.outcrops:
-		_add(
-			_pick(["rock_spire_a", "rock_spire_b"]),
-			outcrop.center,
-			Vector2(outcrop.radius * 0.55, outcrop.radius * 0.75)
-		)
-		for _i in range(int(outcrop.radius * 3.0)):
-			var pos = (
-				outcrop.center
-				+ (
-					Vector2.from_angle(_rng.randf() * TAU)
-					* outcrop.radius
-					* _rng.randf_range(0.5, 1.0)
-				)
-			)
-			_add(_pick(["boulder_a", "boulder_b", "boulder_c"]), pos, Vector2(0.6, 1.3), 0.1)
-		for _i in range(4):
-			var pos = (
-				outcrop.center
-				+ (
-					Vector2.from_angle(_rng.randf() * TAU)
-					* (outcrop.radius + _rng.randf_range(0.5, 2.5))
-				)
-			)
-			if not _map.is_obstructed(pos) and not _map.is_reserved(pos):
-				_add("rock_slabs", pos, Vector2(0.3, 0.6), 0.05)
+	"""wrecks and ruins on the outcrops, story debris on the open ground: see RuinLayout"""
+	for placement in RuinLayout.outcrops(_map) + RuinLayout.litter(_map):
+		_transforms.get_or_add(placement[0], []).append(placement[1])
 
 
 func _scatter_open_ground():
@@ -446,6 +427,7 @@ func _build_multimeshes():
 	var root = Node3D.new()
 	root.name = "Scatter"
 	_map.add_child(root)
+	root.add_child(RuinWeather.new())
 	for model_name in _transforms:
 		var mesh = _load_mesh(model_name)
 		var multimesh = MultiMesh.new()
@@ -469,8 +451,8 @@ func _load_mesh(model_name):
 		_mesh_cache[model_name] = Flora.mesh(model_name)
 		return _mesh_cache[model_name]
 	var path = MODELS_DIR + model_name + ".glb"
-	var mesh = null
-	if ResourceLoader.exists(path):
+	var mesh = RuinFactory.mesh(model_name)
+	if mesh == null and ResourceLoader.exists(path):
 		var scene = load(path).instantiate()
 		mesh = merge_meshes(scene)
 		scene.free()
