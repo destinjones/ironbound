@@ -15,7 +15,7 @@ const MIN_RADIUS_M = 0.6
 const MAX_RADIUS_M = 1.4
 const HEIGHT_M = 0.04  # under the selection circle, which lies at 0.05
 
-# one material per team colour, and one copy per (figure material, team colour)
+# one material per team colour; one copy per (figure material or mesh, team colour)
 static var _silhouettes = {}
 static var _copies = {}
 
@@ -34,21 +34,44 @@ func _ready():
 
 
 func _outline(mesh, colour):
+	"""a surface override stays an override, and a material of the mesh itself is replaced in a
+	copy of the mesh: MatchSetupCheck reads overrides as the team-coloured surfaces"""
+	var overrides = []
 	for surface in range(mesh.mesh.get_surface_count()):
-		var material = mesh.get_active_material(surface)
-		if not material is BaseMaterial3D:
-			continue
-		var key = [material.get_instance_id(), colour]
-		if not key in _copies:
-			var copy = material.duplicate()
-			copy.stencil_mode = BaseMaterial3D.STENCIL_MODE_CUSTOM
-			copy.stencil_flags = BaseMaterial3D.STENCIL_FLAG_WRITE
-			copy.stencil_compare = BaseMaterial3D.STENCIL_COMPARE_ALWAYS
-			copy.stencil_reference = STENCIL_SQUAD
-			copy.next_pass = _silhouette(colour)
-			copy.set_meta("without_outline", material)  # Wreck.gd dresses the fallen in it
-			_copies[key] = copy
-		mesh.set_surface_override_material(surface, _copies[key])
+		overrides.append(mesh.get_surface_override_material(surface))
+	mesh.mesh = _outlined_mesh(mesh.mesh, colour)
+	for surface in range(overrides.size()):
+		if overrides[surface] != null:
+			mesh.set_surface_override_material(surface, _outlined(overrides[surface], colour))
+
+
+func _outlined_mesh(mesh, colour):
+	var key = [mesh.get_instance_id(), colour]
+	if not key in _copies:
+		var copy = mesh.duplicate()
+		for surface in range(copy.get_surface_count()):
+			var material = copy.surface_get_material(surface)
+			if material != null:
+				copy.surface_set_material(surface, _outlined(material, colour))
+		_copies[key] = copy
+	return _copies[key]
+
+
+func _outlined(material, colour):
+	"""the material with a stencil mark and the silhouette as its next pass"""
+	if not material is BaseMaterial3D or material.has_meta("without_outline"):
+		return material
+	var key = [material.get_instance_id(), colour]
+	if not key in _copies:
+		var copy = material.duplicate()
+		copy.stencil_mode = BaseMaterial3D.STENCIL_MODE_CUSTOM
+		copy.stencil_flags = BaseMaterial3D.STENCIL_FLAG_WRITE
+		copy.stencil_compare = BaseMaterial3D.STENCIL_COMPARE_ALWAYS
+		copy.stencil_reference = STENCIL_SQUAD
+		copy.next_pass = _silhouette(colour)
+		copy.set_meta("without_outline", material)  # Wreck.gd dresses the fallen in it
+		_copies[key] = copy
+	return _copies[key]
 
 
 func _silhouette(colour):
