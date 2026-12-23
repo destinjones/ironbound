@@ -2348,3 +2348,11 @@ selection marks and team colours, not an outside picture.
 
 The outpost pad and its sandbags write the same stencil mark as a squad in plain sight. Squads
 stand at ground level, so their legs are inside the 24 cm pad and were being painted over it.
+
+## 2026-12-23: the menu picture is taken again from the finished scenery
+
+The Zone backdrop was shot before the forest, ground and wrecks existed and still showed palms
+and rock spires. Same base on the desert map under overcast at 14:00, without HUD, labels, city
+ring or squad rings. The main menu mirrors the picture, so the base sits left of centre in the
+file. Classic has no picture of its own and uses this one; Stylised keeps its old one (both are
+marked for deletion).
