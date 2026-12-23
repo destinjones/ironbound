@@ -139,15 +139,19 @@ func _build_preview() -> SubViewportContainer:
 	environment.environment.background_mode = Environment.BG_COLOR
 	environment.environment.background_color = Color(0.1, 0.09, 0.08)
 	environment.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.environment.ambient_light_color = Color(0.85, 0.8, 0.75)
-	environment.environment.ambient_light_energy = 0.3
+	# overcast and drained, like the match under the Zone look (data/looks/zone.json)
+	environment.environment.ambient_light_color = Color(0.66, 0.7, 0.68)
+	environment.environment.ambient_light_energy = 0.34
 	environment.environment.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
-	environment.environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	environment.environment.tonemap_exposure = 0.75
+	environment.environment.tonemap_mode = Environment.TONE_MAPPER_AGX
+	environment.environment.tonemap_exposure = 0.8
+	environment.environment.adjustment_enabled = true
+	environment.environment.adjustment_saturation = 0.65
 	viewport.add_child(environment)
 	var sun = DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-55.0, -35.0, 0.0)
-	sun.light_energy = 0.85
+	sun.light_energy = 0.6
+	sun.light_color = Color(0.86, 0.93, 0.9)
 	sun.shadow_enabled = true
 	viewport.add_child(sun)
 	var camera = Camera3D.new()
@@ -164,7 +168,7 @@ func _build_preview() -> SubViewportContainer:
 	if water != null:
 		# the water shader reflects the sky, which reads as white from straight above
 		var flat_water = StandardMaterial3D.new()
-		flat_water.albedo_color = Color(0.16, 0.42, 0.55)
+		flat_water.albedo_color = Color(0.07, 0.11, 0.1)
 		flat_water.roughness = 0.6
 		water.material_override = flat_water
 	var container = SubViewportContainer.new()
