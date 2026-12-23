@@ -5,6 +5,8 @@ extends Node3D
 # trees one by one. A child of each deposit scene (ResourceDeposit.gd); the deposit's own
 # placeholder meshes are hidden, its collision, selection and highlight are kept.
 
+const Flora = preload("res://source/match/environment/flora/Flora.gd")
+
 const MODELS_DIR = "res://assets/models/ironbound/"
 const MODELS = {
 	"oil": ["deposits/oil_seep.glb", "deposits/oil_seep_depleted.glb"],
@@ -13,7 +15,7 @@ const MODELS = {
 	# timber stands are trees (planted below) on ground with stumps and cut logs
 	"timber": ["deposits/timber_stack_depleted.glb", "deposits/timber_stack_depleted.glb"],
 }
-const TREES = ["env/pine_a.glb", "env/pine_b.glb", "env/tree_acacia_a.glb"]
+const TREES = ["spruce_a", "spruce_b", "spruce_d", "pine_b"]
 const TREE_COUNT = 7
 const WORKED_OUT_BELOW = 0.4  # fraction of the starting amount
 const REFRESH_S = 0.5
@@ -84,7 +86,8 @@ func _plant_trees():
 	for i in range(TREE_COUNT):
 		var angle = TAU * i / TREE_COUNT + rng.randf_range(-0.3, 0.3)
 		var distance = rng.randf_range(0.4, 1.3) if i > 0 else 0.0
-		var tree = load(MODELS_DIR + TREES[rng.randi() % TREES.size()]).instantiate()
+		var tree = MeshInstance3D.new()
+		tree.mesh = Flora.mesh(TREES[rng.randi() % TREES.size()])
 		tree.position = Vector3(cos(angle), 0.0, sin(angle)) * distance
 		tree.rotation.y = rng.randf() * TAU
 		tree.scale = Vector3.ONE * rng.randf_range(0.55, 0.8)

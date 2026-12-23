@@ -1,16 +1,18 @@
 extends Node3D
 
-# What the wind (Atmosphere.get_wind) does to the land: trees, palms, reeds, bushes and grass
-# of the desert scatter bend and shiver with it, a few tumbleweeds roll across open ground,
-# and now and then a dust devil spins up on a clear day and drifts off.
+# What the wind (Atmosphere.get_wind) does to the land: the trees, reeds, bushes and grass of
+# the map scatter bend and shiver with it. It can also roll tumbleweeds across open ground
+# and spin up dust devils on clear days; the Zone turns both off (max 0 in data/wind.json).
 #
 # Purely a visual: its own random numbers, nothing saved, no effect on the simulation. The
-# plants bend in a vertex shader (foliage_sway.gdshader) that takes the wind once every
-# PARAMS_S; dust devils spin in theirs (dust_devil.gdshader); only the tumbleweeds are moved
-# by this script, all of them in one MultiMesh. The numbers are in data/wind.json.
+# plants bend in their vertex shaders (flora.gdshader for the plants built in code,
+# foliage_sway.gdshader for flat-coloured models), which take the wind once every PARAMS_S;
+# dust devils spin in theirs (dust_devil.gdshader); only the tumbleweeds are moved by this
+# script, all of them in one MultiMesh. The numbers are in data/wind.json.
 
 const GameData = preload("res://source/data-model/GameData.gd")
 const SwayShader = preload("res://source/shaders/3d/foliage_sway.gdshader")
+const Flora = preload("res://source/match/environment/flora/Flora.gd")
 const DevilShader = preload("res://source/shaders/3d/dust_devil.gdshader")
 
 const PARAMS_S = 0.25
@@ -109,13 +111,18 @@ func _find_scatter():
 
 
 func _swaying(mesh, bend):
-	"""a copy of a flat-coloured prop mesh whose materials bend in the wind"""
+	"""a copy of a prop mesh whose materials bend in the wind: a plant built in code keeps
+	its shader, and with it its vertex colours; a flat-coloured model gets the sway shader"""
 	var copy = mesh.duplicate()
 	var height = max(mesh.get_aabb().end.y, 0.1)
 	for surface in range(copy.get_surface_count()):
 		var original = copy.surface_get_material(surface)
-		var material = ShaderMaterial.new()
-		material.shader = SwayShader
+		var material = null
+		if original is ShaderMaterial and original.shader == Flora.FloraShader:
+			material = original.duplicate()
+		else:
+			material = ShaderMaterial.new()
+			material.shader = SwayShader
 		if original is BaseMaterial3D:
 			material.set_shader_parameter("albedo", original.albedo_color)
 			material.set_shader_parameter("roughness", original.roughness)
