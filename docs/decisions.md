@@ -2326,3 +2326,8 @@ blocked. Depth alone cannot tell a ford from deep water once the water is nearly
 map generator now hands the water shader a mask of the layout's shallows: pale gravel there,
 with less water over it. The pale water line is a little softer, and no longer caps a stump
 that sits just under the surface.
+
+Follow-up after review and a second look on a graphics card: the water now draws first among
+the see-through surfaces (render priority -1), because ground marks on a ford were painted over
+by it; the ford mask stops at the map edge; it is read from the movement grid; and the start
+picker shows the fords too.

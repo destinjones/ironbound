@@ -17,7 +17,7 @@ bump_strength = 6.0
 noise = SubResource("FastNoiseLite_waves")
 
 [resource]
-render_priority = 0
+render_priority = -1
 shader = ExtResource("1_shader")
 shader_parameter/wave_normals = SubResource("NoiseTexture2D_waves")
 shader_parameter/noise_map = ExtResource("2_noise")

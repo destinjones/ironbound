@@ -111,6 +111,8 @@ void fragment()
   color = mix(color, weed, scum);
   // the fords stand out from the water that blocks the way, pebbles showing through
   float ford = texture(ford_mask, p / map_size).r;
+  // none on the sea past the map edge, where sampling would repeat the last texel
+  ford *= step(0.0, p.x) * step(p.x, map_size.x) * step(0.0, p.y) * step(p.y, map_size.y);
   vec3 gravel = ford_color * (0.8 + 0.45 * mix(0.5, dots, step(0.05, dots)) + 0.25 * (fine.b - 0.5));
   color = mix(color, mix(gravel, sky_color, sheen * 0.35), ford * 0.85);
   scum *= 1.0 - ford;
